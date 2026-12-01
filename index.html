@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1e1e2e">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CHK-ART">
+<title>CHK-ART Mental</title>
+<style>
+:root{--bg:#f5f6fb;--cd:#fff;--tx:#1e1e2e;--ac:#3b6fe0;--on:#fff;--in:#eceef8;--ok:#1f9d55;--ko:#d6324f;--mu:#6b7090;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1e1e2e;--cd:#2a2a3c;--tx:#cdd6f4;--ac:#89b4fa;--on:#1e1e2e;--in:#11111b;--ok:#a6e3a1;--ko:#f38ba8;--mu:#7f849c}}
+:root[data-theme="dark"]{--bg:#1e1e2e;--cd:#2a2a3c;--tx:#cdd6f4;--ac:#89b4fa;--on:#1e1e2e;--in:#11111b;--ok:#a6e3a1;--ko:#f38ba8;--mu:#7f849c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:14px}
+[hidden]{display:none!important}
+section{text-align:center}
+h1{font-size:24px;margin:4px 0;color:var(--ac)}h2{margin:6px 0;color:var(--ac)}
+label{display:block;margin:10px 0 2px;font-size:13px;color:var(--mu)}
+input,select{width:100%;padding:11px;font:inherit;border:0;border-radius:10px;background:var(--in);color:var(--tx);text-align:center}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 18px;background:var(--ac);color:var(--on);cursor:pointer;margin:5px}
+.card{background:var(--cd);border-radius:16px;padding:16px;margin:14px 0}
+#q{font-size:30px;font-weight:700;white-space:pre-line;margin:8px 0}
+#ans{font-size:26px;max-width:180px}
+#fb{white-space:pre-line;min-height:1.4em}
+.bar{height:8px;background:var(--cd);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);width:100%}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.ov{position:fixed;inset:0;background:var(--bg);padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px));overflow:auto;text-align:center;z-index:5}
+#md{z-index:6}
+.ov button{display:block;width:100%;max-width:300px;margin:8px auto}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 4px;border-bottom:1px solid var(--in)}th{color:var(--ac)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:110px;padding-top:18px}.bars i{flex:1;background:var(--ac);border-radius:4px 4px 0 0;position:relative;min-height:3px}.bars b{position:absolute;top:-16px;left:0;right:0;font-size:11px;text-align:center;font-weight:400}
+.tabs{display:flex;gap:4px}.tabs button{flex:1;margin:0;padding:9px 4px;font-size:12px;background:var(--cd);color:var(--tx)}.tabs .on{background:var(--ac);color:var(--on)}
+.ok{color:var(--ok)}.ko{color:var(--ko)}.ac{color:var(--ac)}.mu{color:var(--mu);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<section id="s-acc">
+<div style="font-size:52px">🧠</div><p>Bienvenu</p><h1>Dans CHK-ART Mental</h1>
+<p class="mu">Crée ton profil pour commencer</p>
+<div id="fa"></div><p id="ea" class="ko"></p><button id="go">Commencer</button>
+</section>
+<section id="s-jeu" hidden>
+<h2>🧠 CHK-ART Mental</h2><p id="pl" class="mu"></p>
+<div class="row"><div><label>Opération</label><select id="op"></select></div><div><label>Niveau</label><select id="nv"></select></div></div>
+<label>Mode de jeu</label>
+<select id="mj"><option value="solo">Solo</option><option value="duel">Duel (2 joueurs)</option><option value="ent">Entraînement (sans chrono)</option><option value="montre">Contre la montre (60 s)</option></select>
+<div class="card"><b id="inf" class="ac"></b><div id="q">?</div><input id="ans" inputmode="numeric" autocomplete="off"></div>
+<div class="bar"><i id="br"></i></div>
+<button id="ok">Valider</button><button id="ps">⏸ Pause</button>
+<p id="fb"></p><b id="sc"></b>
+</section>
+<section id="s-par" hidden>
+<h2>⚙ Paramètres</h2><select id="pj"></select>
+<div class="tabs" id="tb" style="margin:10px 0"></div>
+<div class="card" id="pan"></div><button id="rt">← Retour</button>
+</section>
+</main>
+<div id="pause" class="ov" hidden>
+<div style="font-size:50px">⏸</div><h1>Pause</h1>
+<button id="b-re">▶ Reprendre</button><button id="b-pa">⚙ Paramètres</button><button id="b-ng">🔄 Nouvelle partie</button><button id="b-cj">👤 Changer de joueur</button>
+<label style="display:flex;justify-content:center;gap:8px;align-items:center;margin-top:16px"><input type="checkbox" id="son" style="width:auto"> 🔊 Son activé</label>
+</div>
+<div id="md" class="ov" hidden>
+<h1>Profil du joueur 2</h1><div id="fd"></div><p id="ed" class="ko"></p>
+<button id="d-ok">Valider</button><button id="d-no" style="background:var(--cd);color:var(--tx)">Annuler</button>
+</div>
+<datalist id="ser"></datalist>
+<script>
+const $=s=>document.querySelector(s),R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,P=a=>a[R(0,a.length-1)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cap=s=>s.trim().toLowerCase().replace(/(^|[\s-])\S/g,c=>c.toUpperCase());
+const NB=10,TPS=[20,15,10],MONTRE=60,SUP={2:"²",3:"³",4:"⁴"};
+const OPS=["Mélange","Addition","Soustraction","Multiplication","Division","Carré","Racine carrée","Puissance","Pourcentage","Conversion d’unités","Fraction","Équation"];
+const CONV=[["m","cm",100],["km","m",1000],["kg","g",1000],["L","mL",1000],["h","min",60],["min","s",60]];
+const SER=["6e","5e","4e","3e","2nde","1ère","Terminale","TSE","TSEco","TSS","TLL","Université","Autre"];
+
+/* ---------- Données (gardées sur cet appareil) ---------- */
+let DB={};try{DB=JSON.parse(localStorage.getItem("chk-art")||"{}")}catch(e){}
+if(!DB||typeof DB!=="object")DB={};
+DB.j=DB.j||{};if(DB.son===undefined)DB.son=true;
+const save=()=>{try{localStorage.setItem("chk-art",JSON.stringify(DB))}catch(e){}};
+const key=p=>(p.p+" "+p.n).toLowerCase();
+const reg=p=>{const k=key(p);DB.j[k]=DB.j[k]||{h:[]};DB.j[k].pr=p;save();return k};
+
+/* ---------- Questions ---------- */
+function gen(op,n){
+ if(op==="Mélange")op=P(OPS.slice(1));
+ const m=[10,50,100][n-1];
+ switch(op){
+ case"Addition":{const a=R(1,m),b=R(1,m);return[`${a} + ${b}`,a+b]}
+ case"Soustraction":{let a=R(1,m),b=R(1,m);if(a<b)[a,b]=[b,a];return[`${a} − ${b}`,a-b]}
+ case"Multiplication":{const k=[10,12,20][n-1],a=R(2,k),b=R(2,k);return[`${a} × ${b}`,a*b]}
+ case"Division":{const k=[10,12,15][n-1],b=R(2,k),r=R(2,k);return[`${b*r} ÷ ${b}`,r]}
+ case"Carré":{const a=R(2,[10,15,25][n-1]);return[`${a}²`,a*a]}
+ case"Racine carrée":{const r=R(2,[10,15,25][n-1]);return[`√${r*r}`,r]}
+ case"Puissance":{const b=R(2,[5,6,9][n-1]),e=R(2,[2,3,4][n-1]);return[`${b}${SUP[e]}`,b**e]}
+ case"Conversion d’unités":{const c=P(n==1?CONV.slice(0,3):CONV),v=R(2,[9,20,50][n-1]);return[`${v} ${c[0]} = ? ${c[1]}`,v*c[2]]}
+ case"Fraction":{const d=P([[2,4],[2,3,4,5],[2,3,4,5,6,8,10]][n-1]),u=R(1,d-1),b=d*R(2,[5,8,12][n-1]);return[`${u}/${d} de ${b}`,b/d*u]}
+ case"Équation":{const x=R(2,[10,15,20][n-1]);
+  if(n==1){const a=R(1,10);return[`x + ${a} = ${x+a}\nx = ?`,x]}
+  if(n==2){const a=R(2,9);return[`${a}x = ${a*x}\nx = ?`,x]}
+  const a=R(2,9),b=R(1,15);return[`${a}x + ${b} = ${a*x+b}\nx = ?`,x]}
+ default:{const p=P([[10,20,25,50],[10,20,25,50,75],[5,10,15,20,25,30,50,75]][n-1]),b=20*R(1,[5,10,15][n-1]);return[`${p} % de ${b}`,b*p/100]}
+ }
+}
+
+/* ---------- Son ---------- */
+let AC;
+function beep(ok){
+ if(!DB.son)return;
+ if(!ok&&navigator.vibrate)navigator.vibrate(80);
+ try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
+  const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.connect(g);g.connect(AC.destination);
+  o.type=ok?"sine":"square";o.frequency.setValueAtTime(ok?880:180,t);if(ok)o.frequency.setValueAtTime(1320,t+.1);
+  g.gain.value=.08;o.start(t);o.stop(t+(ok?.22:.3))}catch(e){}
+}
+
+/* ---------- Écrans et profils ---------- */
+let J1,J2,K1,K2,iv,to,ecran="acc",TAB=0;
+let G={m:"solo",pf:[],nm:[],ks:[],sc:[0,0],se:[0,0],bo:[0,0],me:[0,0],n:0,c:0,a:false,w:false,t:0,x:1};
+function show(n){ecran=n;["acc","jeu","par"].forEach(x=>$("#s-"+x).hidden=!(n===x||(n==="pause"&&x==="jeu")));$("#pause").hidden=n!=="pause"}
+const form=x=>`<label>Prénom</label><input id="${x}p" autocomplete="off"><label>Nom</label><input id="${x}n" autocomplete="off"><label>Âge</label><input id="${x}a" inputmode="numeric"><label>Série de classe</label><input id="${x}s" list="ser">`;
+function readForm(x){
+ const t=s=>$("#"+x+s).value.trim(),p=cap(t("p")),n=cap(t("n")),a=t("a"),s=t("s");
+ if(!p||!n)return[null,"Entre le prénom et le nom."];
+ if(!/^\d+$/.test(a)||a<3||a>99)return[null,"L’âge doit être un nombre entre 3 et 99."];
+ if(!s)return[null,"Choisis ou écris la série de classe."];
+ return[{p,n,a:+a,s},""];
+}
+
+/* ---------- Boucle de jeu ---------- */
+const stop=()=>{clearInterval(iv);clearTimeout(to);iv=to=null};
+const run=()=>{clearInterval(iv);iv=setInterval(tick,100)};
+const say=(t,c)=>{$("#fb").textContent=t;$("#fb").className=c||""};
+const score=()=>{$("#sc").textContent=G.m==="duel"?`${G.nm[0]} : ${G.sc[0]} pts  |  ${G.nm[1]} : ${G.sc[1]} pts`:`Score : ${G.sc[0]}   🔥 Série : ${G.se[0]}`};
+const info=()=>G.m==="duel"?`Manche ${G.n}/${NB} • Tour de ${G.nm[G.c]}`:G.m==="ent"?`🎓 Entraînement • Question ${G.n}/${NB}`:G.m==="montre"?`⏱ ${Math.max(0,Math.ceil(G.t/10))} s • Question ${G.n}`:`Question ${G.n}/${NB}`;
+
+function start(){
+ stop();
+ const m0=$("#mj").value,d=m0==="duel"&&!!J2;
+ G={m:d?"duel":m0==="duel"?"solo":m0,pf:d?[J1,J2]:[J1],ks:d?[K1,K2]:[K1],sc:[0,0],se:[0,0],bo:[0,0],me:[0,0],n:0,c:0,a:false,w:false,t:0,x:1};
+ G.nm=G.pf.map(p=>p.p);
+ if(d&&G.nm[0].toLowerCase()===G.nm[1].toLowerCase())G.nm=G.pf.map(p=>p.p+" "+p.n[0]+".");
+ $("#pl").textContent=G.pf.map(p=>`👤 ${p.p} ${p.n} • ${p.a} ans • ${p.s}`).join("  ⚔  ");
+ if(G.m==="montre")G.t=G.x=MONTRE*10;
+ next();
+}
+function next(){
+ if(G.m!=="montre"&&G.n>=NB)return fin();
+ G.n++;const[q,r]=gen($("#op").value,+$("#nv").value);
+ G.q=q.includes("?")?q:q+" = ?";G.r=r;G.c=0;ask();
+}
+function ask(){
+ $("#q").textContent=G.q;const a=$("#ans");a.value="";a.disabled=false;a.focus();say("");
+ $("#inf").textContent=info();G.a=true;score();
+ if(G.m==="ent")$("#br").style.width="0%";
+ else if(G.m==="montre"){if(!iv)run()}
+ else{G.t=G.x=TPS[+$("#nv").value-1]*10;run()}
+}
+function tick(){
+ G.t--;$("#br").style.width=Math.max(0,G.t/G.x*100)+"%";
+ if(G.m==="montre")$("#inf").textContent=info();
+ if(G.t<=0){G.m==="montre"?fin():late()}
+}
+function late(){stop();G.a=false;G.se[G.c]=0;say(`⏱ Temps écoulé ! Réponse : ${G.r}`,"ko");beep(0);score();G.w=true;to=setTimeout(suite,1500)}
+function check(){
+ if(!G.a)return;const v=$("#ans").value.trim();
+ if(!/^\d+$/.test(v))return say("Entre un nombre entier !","ko");
+ G.a=false;const c=G.c;if(G.m!=="montre")stop();
+ if(+v===G.r){G.bo[c]++;G.se[c]++;G.me[c]=Math.max(G.me[c],G.se[c]);const p=10+2*Math.min(G.se[c],5);G.sc[c]+=p;say(`✔ Correct ! +${p} pts`,"ok");beep(1)}
+ else{G.se[c]=0;say(`✘ Raté, la réponse était ${G.r}`,"ko");beep(0)}
+ score();G.w=true;to=setTimeout(suite,G.m==="ent"?2000:G.m==="montre"?600:1300);
+}
+function suite(){G.w=false;if(G.m==="duel"&&G.c===0){G.c=1;ask()}else next()}
+function fin(){
+ stop();G.a=G.w=false;
+ const b={d:new Date().toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}),op:$("#op").value,nv:$("#nv").selectedOptions[0].text,t:G.m};let tx;
+ if(G.m==="duel"){
+  const s=G.sc;
+  tx=(s[0]>s[1]?`🏆 ${G.nm[0]} gagne !`:s[1]>s[0]?`🏆 ${G.nm[1]} gagne !`:"🤝 Égalité !")+`\n${G.nm[0]} : ${s[0]} pts (${G.bo[0]}/${NB})\n${G.nm[1]} : ${s[1]} pts (${G.bo[1]}/${NB})`;
+  G.ks.forEach((k,i)=>{const o=1-i;DB.j[k].h.push({...b,sc:s[i],bo:G.bo[i],se:G.me[i],i:s[i]>s[o]?"v":s[i]<s[o]?"d":"e",adv:G.pf[o].p+" "+G.pf[o].n})});
+ }else{
+  const h=DB.j[G.ks[0]].h,old=Math.max(0,...h.filter(x=>x.t===G.m).map(x=>x.sc)),pc=Math.floor(G.bo[0]*100/NB);
+  const rec=G.m==="ent"?"Entraînement : ne compte pas pour le record":G.sc[0]>old?"🏆 Nouveau record !":`Record : ${old} pts`;
+  h.push({...b,sc:G.sc[0],bo:G.bo[0],se:G.me[0]});
+  tx=G.m==="montre"?`⏱ Temps écoulé, ${G.nm[0]} !\n${G.bo[0]} bonnes réponses • ${G.sc[0]} pts\nMeilleure série : ${G.me[0]}\n${rec}`
+   :`${pc>=80?"Excellent":pc>=50?"Bien, continue":"Courage, recommence"}, ${G.nm[0]} !\n${G.bo[0]}/${NB} bonnes réponses (${pc} %)\nMeilleure série : ${G.me[0]}\n${rec}`;
+ }
+ save();$("#inf").textContent="Partie terminée";$("#q").textContent="🏁";$("#ans").disabled=true;$("#br").style.width="0%";say(tx,"ac");
+}
+
+/* ---------- Pause ---------- */
+function pause(){if(ecran==="jeu"){stop();show("pause")}}
+function resume(){show("jeu");if(G.w)suite();else if(G.a&&G.m!=="ent")run();$("#ans").focus()}
+
+/* ---------- Paramètres ---------- */
+const TABS=["👤 Profil","🏆 Score","📜 Histoire","🏅 Classement"];
+function openPar(){$("#pj").innerHTML=G.pf.map((p,i)=>`<option value="${i}">${esc(p.p+" "+p.n)}</option>`).join("");TAB=0;show("par");render()}
+function render(){
+ $("#tb").innerHTML=TABS.map((t,i)=>`<button data-t="${i}" class="${i===TAB?"on":""}">${t}</button>`).join("");
+ const pr=G.pf[+$("#pj").value||0],h=DB.j[key(pr)].h,so=h.filter(x=>x.t==="solo"),du=h.filter(x=>x.t==="duel"),mo=h.filter(x=>x.t==="montre"),mx=a=>Math.max(0,...a.map(x=>x.sc));
+ let o="";
+ if(TAB===0)o=`<p style="font-size:18px;text-align:left">Prénom : ${esc(pr.p)}<br>Nom : ${esc(pr.n)}<br>Âge : ${pr.a} ans<br>Série : ${esc(pr.s)}</p>`;
+ else if(TAB===1){
+  const sc=so.map(x=>x.sc),m=Math.max(1,...sc.slice(-10));
+  o=`<p style="text-align:left">Parties jouées : ${h.length} (dont ${h.filter(x=>x.t==="ent").length} entraînements)<br>Meilleur score solo : ${mx(so)} pts<br>Score moyen (solo) : ${so.length?Math.round(sc.reduce((a,b)=>a+b)/so.length):0} pts<br>Réussite (solo) : ${so.length?Math.floor(so.reduce((a,x)=>a+x.bo,0)*100/(so.length*NB)):0} %<br>Meilleure série : ${Math.max(0,...h.map(x=>x.se||0))}<br>Contre la montre : ${mx(mo)} pts<br>Duels gagnés : ${du.filter(x=>x.i==="v").length}/${du.length}</p><p class="mu">Progression (10 dernières parties solo)</p><div class="bars">${sc.slice(-10).map(v=>`<i style="height:${v/m*100}%"><b>${v}</b></i>`).join("")||"Pas encore de partie solo"}</div>`;
+ }else if(TAB===2){
+  o=`<table><tr><th>Date</th><th>Mode</th><th>Pts</th><th>Résultat</th></tr>${[...h].reverse().map(x=>`<tr><td>${esc(x.d)}</td><td>${{ent:"🎓 ",montre:"⏱ "}[x.t]||""}${esc(x.op)}<br><span class="mu">${esc(x.nv)}</span></td><td>${x.sc}</td><td>${x.t==="duel"?{v:"Victoire",d:"Défaite",e:"Égalité"}[x.i]+" vs "+esc(x.adv):x.t==="montre"?x.bo+" bonnes":x.bo+"/"+NB}</td></tr>`).join("")}</table><button id="clr">🗑 Effacer l’historique de ce joueur</button>`;
+ }else{
+  const L=Object.values(DB.j).map(f=>({n:esc(f.pr.p+" "+f.pr.n),s:esc(f.pr.s),r:mx(f.h.filter(x=>x.t==="solo")),c:f.h.length})).sort((a,b)=>b.r-a.r).slice(0,10);
+  o=`<table><tr><th>#</th><th>Joueur</th><th>Série</th><th>Record</th><th>Parties</th></tr>${L.map((l,i)=>`<tr><td>${["🥇","🥈","🥉"][i]||i+1}</td><td>${l.n}</td><td>${l.s}</td><td>${l.r}</td><td>${l.c}</td></tr>`).join("")}</table>`;
+ }
+ $("#pan").innerHTML=o;
+}
+
+/* ---------- Branchements ---------- */
+$("#op").innerHTML=OPS.map(o=>`<option>${o}</option>`).join("");
+$("#nv").innerHTML=["Débutant","Intermédiaire","Avancé"].map((o,i)=>`<option value="${i+1}">${o}</option>`).join("");
+$("#ser").innerHTML=SER.map(s=>`<option value="${s}">`).join("");
+$("#fa").innerHTML=form("a");
+$("#son").checked=DB.son;$("#son").onchange=e=>{DB.son=e.target.checked;save()};
+$("#go").onclick=()=>{const[p,e]=readForm("a");$("#ea").textContent=e;if(e)return;J1=p;K1=reg(p);J2=null;$("#mj").value="solo";show("jeu");start()};
+$("#op").onchange=$("#nv").onchange=start;
+$("#mj").onchange=()=>{if($("#mj").value==="duel"){stop();$("#fd").innerHTML=form("d");$("#ed").textContent="";$("#md").hidden=false}else start()};
+$("#d-ok").onclick=()=>{const[p,e]=readForm("d");if(e)return $("#ed").textContent=e;if(key(p)===key(J1))return $("#ed").textContent="Le joueur 2 doit être une autre personne.";J2=p;K2=reg(p);$("#md").hidden=true;start()};
+$("#d-no").onclick=()=>{$("#md").hidden=true;$("#mj").value="solo";start()};
+$("#ok").onclick=check;$("#ps").onclick=pause;
+$("#ans").onkeydown=e=>{if(e.key==="Enter")check()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#md").hidden){ecran==="jeu"?pause():ecran==="pause"&&resume()}});
+$("#b-re").onclick=resume;$("#b-pa").onclick=openPar;
+$("#b-ng").onclick=()=>{show("jeu");start()};
+$("#b-cj").onclick=()=>{stop();G.a=G.w=false;J2=null;["ap","an","aa","as"].forEach(i=>$("#"+i).value="");show("acc")};
+$("#rt").onclick=()=>show("pause");
+$("#tb").onclick=e=>{const t=e.target.dataset.t;if(t!==undefined){TAB=+t;render()}};
+$("#pj").onchange=render;
+$("#pan").onclick=e=>{
+ if(e.target.id!=="clr")return;
+ if(e.target.dataset.a){DB.j[key(G.pf[+$("#pj").value||0])].h=[];save();render()}
+ else{e.target.dataset.a=1;e.target.textContent="Touche encore pour confirmer"}
+};
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
